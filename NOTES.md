@@ -25,12 +25,23 @@ So the UI has two jobs: **cut the reading** (every value arrives with the senten
 7. **The client email uses the decided values.** "Outstanding items" works any time. "Deal confirmation" unlocks only after approval, so it never states unapproved terms.
 8. **One seam to the backend.** `mockApi.ts` is the only data access, shaped like a real client. Replace that file and the screens don't change. The review rules are pure functions in `store.ts`, with tests.
 
+## Underneath: how we'd know it's ready for production
+
+The UI's two biggest bets, "Confirm N ready" in one click and the team lead seeing 5 of 15 fields, are only safe if "resolved" fields really are right. That is something to measure, not assume.
+
+- **Golden set:** 50 to 100 completed deals, with the system of record as the right answer. Accuracy is measured per field, with the strictest bar on amounts and dates. A field group can be batch-confirmed only once it passes its bar. Until then it shows as "needs you".
+- **Calibrated confidence:** the raw score (e.g. Tranche B's 58%) is tuned against the golden set before it decides what goes in "ready".
+- **Grounding check on every value:** if the quote isn't found word for word in the parsed document, the field drops to "needs review". The quote test in `rules.test.ts` already runs this check on the sample data.
+- **Overrides are free labels:** every change and its reason is kept per field (`HistoryEntry`). In production that history is the audit trail and the next eval set. A rising override rate on a field means the agent is drifting, for example on a new law firm's template.
+- **Watch for rubber-stamping:** "Confirm ready" clicked seconds after opening, and a monthly spot check of approved deals against the system of record. If a bar breaks, that field group goes back to "needs you".
+- **Safe to run:** hosted in Aurora's own cloud (POPIA, South Africa's data-protection law), logins through the bank's single sign-on, read-only access to Outlook and SharePoint, and a server-side audit trail. If the agent or the parser is down, deal managers capture by hand in the same screen.
+- **Shadow first:** run on live deals alongside the manual process and compare the results before anyone relies on it.
+
 ## What I'd improve with more time
 
 - **Real PDFs** with highlights from bounding boxes (e.g. PDF.js).
 - **Real sources and agent:** Outlook and SharePoint through Microsoft Graph; the extraction agent behind `mockApi`.
-- **A server-side audit trail**, logins, and a team-lead queue across deals ordered by risk.
-- **Override analytics:** which fields deal managers change most, fed back into the agent's evals.
+- **A team-lead queue** across deals, ordered by risk.
 - **Usability sessions with 3 to 5 deal managers.** First questions:
   - Do they trust "Confirm N ready", or open every field anyway?
   - Is 5 of 15 the right cut for the team lead?
