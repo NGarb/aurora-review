@@ -34,20 +34,21 @@ export function CheckRow({ c }: { c: Check }) {
   return (
     <li className={`rounded-md border p-2.5 text-sm ${c.result === 'warn' && !ack ? 'border-amber-300 bg-amber-50/60' : 'border-zinc-200 bg-white'}`}>
       <div className="flex items-start gap-2">
+        {/* An open warning says so with its colour and "!"; a badge only appears once it has a status. */}
+        <p className={`min-w-0 flex-1 font-medium ${warn && !ack ? 'text-review' : ''}`}>{warn && !ack && <Glyph g="!" />} {c.label}</p>
         {!warn ? <Badge tone="ok" icon="✓">Pass</Badge>
           : tl?.kind === 'agreed' ? <Badge tone="ok" icon="✓">Signed off</Badge>
           : ack && !tl ? <Badge tone="neutral" icon="✓">Noted</Badge>
-          : <Badge tone="review" icon="!">Warning</Badge>}
-        <div className="min-w-0 flex-1">
-          <p className="font-medium">{c.label}</p>
-          <p className="text-xs text-zinc-600">{c.detail}</p>
-          {c.source && (
-            <button className="text-xs text-accent hover:underline" onClick={() => show(c.source!)}>
-              {deal.docs.find((d) => d.id === c.source!.docId)!.name} <Glyph g="↗" />
-            </button>
-          )}
-        </div>
+          : null}
       </div>
+      <p className="mt-0.5 text-xs text-zinc-600">
+        {c.detail}{' '}
+        {c.source && (
+          <button className="text-accent hover:underline" onClick={() => show(c.source!)}>
+            {deal.docs.find((d) => d.id === c.source!.docId)!.name} <Glyph g="↗" />
+          </button>
+        )}
+      </p>
       {ack && <p className="mt-1.5 border-t border-zinc-200 pt-1.5 text-xs">“{ack.note}” <span className="text-zinc-500">· {ack.by}, {fmtDateTime(ack.at)}</span></p>}
       {tl && (
         <p className={`mt-1 text-xs ${tl.kind === 'agreed' ? 'text-ok' : 'text-conflict'}`}>
@@ -82,12 +83,13 @@ export function CheckRow({ c }: { c: Check }) {
       )}
       {canAck && (
         <div className="mt-2 space-y-1.5">
-          <label className="block text-xs font-medium text-zinc-700">Note for the team lead <span className="text-conflict">(required)</span>
-            <input value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && acknowledge()}
-              placeholder={c.id === 'creditAmount' ? 'e.g. Credit approved a R10m increase on 3 Apr; memo pending' : 'e.g. KYC refresh requested; due before drawdown'}
-              className="mt-1 w-full rounded-md border border-zinc-300 p-1.5 text-sm font-normal" />
-          </label>
-          <Button disabled={busy} onClick={acknowledge}>{ack ? 'Update note' : 'Acknowledge'}</Button>
+          <label htmlFor={`ack-${c.id}`} className="block text-xs font-medium text-zinc-700">Note for the team lead <span className="text-conflict">(required)</span></label>
+          <div className="flex gap-2">
+            <input id={`ack-${c.id}`} value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && acknowledge()}
+              placeholder={c.id === 'creditAmount' ? 'e.g. Credit approved a R10m increase on 3 Apr' : 'e.g. KYC refresh requested; due before drawdown'}
+              className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white p-1.5 text-sm" />
+            <Button className="shrink-0" disabled={busy} onClick={acknowledge}>{ack ? 'Update' : 'Acknowledge'}</Button>
+          </div>
           {error && <p className="text-xs text-conflict" role="alert">{error}</p>}
         </div>
       )}

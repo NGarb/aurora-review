@@ -27,9 +27,9 @@ So the UI has two jobs: **cut the reading** (every value arrives with the senten
 2. Every value can be checked against its source. Two panes - fields on the left, document on the right.
    1. Click a field and the document opens on the highlighted sentence.
    2. On a conflict you can switch between the documents.
-   3. I tried three columns with a separate detail panel and it was too busy, so the detail opens in the row instead.
+   3. I tried three columns with a separate detail panel and it was too busy, so the detail opens in the row instead. The open row reads evidence (source, why), then any warning that needs a note, then the action; passed checks and history fold into one line at the bottom.
 3. What needs a person comes first.
-   1. Each field is needs you / ready / done, and the counts at the top filter the list. A field with a warning (eg facility R150m vs credit approval R140m) needs you even if the AI read it correctly.
+   1. Each field is needs you / ready / done, and the counts at the top filter the list. The list opens on "need you" (all fields if nothing needs you). A field with a warning (eg facility R150m vs credit approval R140m) needs you even if the AI read it correctly.
    2. Ready fields are confirmed one click per group.
 4. Risks are signed off, not just noted.
    1. The credit memo, CIPC record and financials drive checks on the fields.

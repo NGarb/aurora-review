@@ -27,7 +27,7 @@ export function NewDeal({ onDone }: { onDone: () => void }) {
   if (step !== null) {
     return (
       <Shell onBack={onDone} title="Reading the documents">
-        <ol className="max-w-md space-y-3 rounded-lg bg-white p-6 shadow-sm ring-1 ring-zinc-200" aria-live="polite">
+        <ol className="max-w-md space-y-3 rounded border border-zinc-200 bg-white p-6" aria-live="polite">
           {parseSteps.map((s, i) => (
             <li key={s} className={`flex items-center gap-3 text-sm ${i > step ? 'text-zinc-400' : ''}`}>
               <span className={`flex w-5 justify-center ${i < step ? 'text-ok' : i === step ? 'text-accent' : ''}`}><Glyph g={i < step ? '✓' : i === step ? '◌' : '○'} className={i === step ? 'animate-spin' : ''} /></span>
@@ -43,7 +43,7 @@ export function NewDeal({ onDone }: { onDone: () => void }) {
   return (
     <Shell onBack={onDone} title="New deal: choose the documents">
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
-        <div className="rounded-lg bg-white shadow-sm ring-1 ring-zinc-200">
+        <div className="rounded border border-zinc-200 bg-white">
           <div role="tablist" className="flex border-b border-zinc-200 px-2">
             {([['outlook', 'Outlook'], ['sharepoint', 'SharePoint'], ['upload', 'Upload']] as const).map(([k, l]) => (
               <button key={k} role="tab" aria-selected={source === k} onClick={() => setSource(k)}
@@ -66,7 +66,7 @@ export function NewDeal({ onDone }: { onDone: () => void }) {
           </div>
         </div>
 
-        <aside className="h-fit rounded-lg bg-white p-4 shadow-sm ring-1 ring-zinc-200">
+        <aside className="h-fit rounded border border-zinc-200 bg-white p-4">
           <h2 className="text-sm font-semibold">Selected ({count})</h2>
           {count === 0 ? <p className="mt-1 text-sm text-zinc-500">Tick the attachments that belong to this deal.</p> : (
             <ul className="mt-2 space-y-1 text-sm">
@@ -164,7 +164,7 @@ function Summary({ s, onDone }: { s: ExtractionSummary; onDone: () => void }) {
         Read {s.docCount} document{s.docCount === 1 ? '' : 's'}. {s.extracted.length} fields found with a source; {s.open.length} still open. Each open field says why, and where it is usually found.
       </p>
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-zinc-200">
+        <section className="rounded border border-zinc-200 bg-white p-4">
           <h2 className="mb-2 text-sm font-semibold">Still open ({s.open.length})</h2>
           <ul className="space-y-3">
             {s.open.map((o) => (
@@ -177,7 +177,7 @@ function Summary({ s, onDone }: { s: ExtractionSummary; onDone: () => void }) {
             ))}
           </ul>
         </section>
-        <section className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-zinc-200">
+        <section className="rounded border border-zinc-200 bg-white p-4">
           <h2 className="mb-2 text-sm font-semibold">Extracted ({s.extracted.length})</h2>
           <table className="w-full text-sm">
             <tbody>

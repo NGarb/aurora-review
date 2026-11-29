@@ -1,16 +1,21 @@
 import { useEffect, useRef } from 'react';
 import { requestDocument } from '../mockApi';
-import { dmCanEdit } from '../store';
+import { currentDm, dmCanEdit } from '../store';
 import type { OutstandingDoc } from '../types';
 import { Button, fmtDateTime, Glyph } from './ui';
 import { useWs } from './workspace';
 
 export function DocumentViewer() {
-  const { deal, review, viewer, show } = useWs();
+  const { deal, review, viewer, show, select, selectedId } = useWs();
   const doc = deal.docs.find((d) => d.id === viewer.docId);
   const missing = deal.outstandingDocs.find((d) => d.id === viewer.docId);
   const text = doc?.pages[viewer.page - 1] ?? '';
   const at = viewer.quote ? text.indexOf(viewer.quote) : -1;
+  const marks = pageMarks(text, viewer, at, deal.fields.flatMap((f) => {
+    const d = f.id === selectedId ? undefined : currentDm(review, f.id);
+    const c = d && f.candidates.find((x) => x.value === d.value); // manual entries and "outstanding" have no source
+    return c && c.source.docId === viewer.docId && c.source.page === viewer.page ? [{ quote: c.source.quote, fieldId: f.id, label: f.label }] : [];
+  }));
   const markRef = useRef<HTMLElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
 
@@ -62,15 +67,13 @@ export function DocumentViewer() {
 
       <div ref={sheetRef} className="flex-1 overflow-y-auto px-4 py-5">
         <article aria-label={`${doc.name}, page ${viewer.page}`}
-          className="mx-auto min-h-[640px] max-w-[640px] bg-white px-10 py-10 font-doc text-[15px] leading-7 text-zinc-900 shadow-md ring-1 ring-zinc-300">
+          className="mx-auto min-h-[640px] max-w-[640px] bg-white px-10 py-10 font-doc text-[15px] leading-7 text-zinc-900 shadow-sm ring-1 ring-zinc-300">
           <div className="whitespace-pre-wrap">
-            {at < 0 ? text : (
-              <>
-                {text.slice(0, at)}
-                <mark ref={markRef} className="src-hl" aria-label="Source sentence">{viewer.quote}</mark>
-                {text.slice(at + viewer.quote!.length)}
-              </>
-            )}
+            {marks.map((m, i) => typeof m === 'string' ? m
+              : m.fieldId === null ? <mark key={i} ref={markRef} className="src-hl" aria-label="Source sentence">{m.text}</mark>
+              : <mark key={i} className="src-ok">{m.text}<button onClick={() => select(m.fieldId!)} title={`Decided: open ${m.label}`}
+                  className="ml-1 inline-flex items-center gap-0.5 rounded bg-emerald-50 px-1 align-[0.15em] font-sans text-[11px] leading-4 font-medium text-ok hover:bg-emerald-100">
+                  <Glyph g="✓" />{m.label}</button></mark>)}
           </div>
           <p className="mt-10 text-center text-xs text-zinc-400">— page {viewer.page} of {doc.pages.length} —</p>
         </article>
@@ -107,4 +110,22 @@ export function OutstandingCard({ d }: { d: OutstandingDoc }) {
       )}
     </div>
   );
+}
+
+type Mark = { text: string; fieldId: string | null; label?: string };
+
+/** Splits a page into plain text and marks: the open field's sentence (fieldId null) plus every decided field's source on this page. Overlaps go to whichever starts first. */
+export function pageMarks(text: string, viewer: { quote?: string }, at: number, decided: { quote: string; fieldId: string; label: string }[]): (string | Mark)[] {
+  const spans: { start: number; quote: string; fieldId: string | null; label: string }[] = decided.map((d) => ({ start: text.indexOf(d.quote), ...d }));
+  if (at >= 0 && viewer.quote) spans.push({ start: at, quote: viewer.quote, fieldId: null, label: '' });
+  const out: (string | Mark)[] = [];
+  let pos = 0;
+  for (const s of spans.filter((x) => x.start >= 0).sort((a, b) => a.start - b.start)) {
+    if (s.start < pos) continue;
+    if (s.start > pos) out.push(text.slice(pos, s.start));
+    out.push({ text: s.quote, fieldId: s.fieldId, label: s.label });
+    pos = s.start + s.quote.length;
+  }
+  if (pos < text.length) out.push(text.slice(pos));
+  return out;
 }

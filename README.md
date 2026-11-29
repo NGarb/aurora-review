@@ -2,7 +2,7 @@
 
 A clickable prototype where a deal manager reviews AI-extracted loan fields and a team lead approves them. All data is invented.
 
-- **Live demo:** https://ngarb.github.io/aurora-review/ (click **How to demo** on the first screen)
+- **Live demo:** https://ngarb.github.io/aurora-review/
 - **Assumptions and decisions:** [NOTES.md](NOTES.md)
 
 ## Run it

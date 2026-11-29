@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { karoo } from './data/karoo';
+import { pageMarks } from './components/DocumentViewer';
 import { ackCheck, append, canSendForReview, currentTl, needsDm, openCount, openDocs, openWarnings, progress, seedReview, tlState, toCheck, validateDecision } from './store';
 import type { Review } from './types';
 
@@ -114,5 +115,21 @@ describe('team lead rules', () => {
     r = ackCheck(r, 'creditAmount', { note: 'Revised approval CR-2026-0241 attached', by: 'T. Nkosi', at });
     expect(openWarnings(checks, r)).toEqual([]);
     expect(r.checkTl.creditAmount).toBeUndefined(); // the TL must look again
+  });
+});
+
+describe('document marks', () => {
+  it('marks the open sentence and decided sources, skipping overlaps', () => {
+    const text = 'A one. B two. C three.';
+    const out = pageMarks(text, { quote: 'B two.' }, text.indexOf('B two.'), [
+      { quote: 'A one.', fieldId: 'a', label: 'A' },
+      { quote: 'two. C', fieldId: 'x', label: 'X' }, // overlaps the open sentence: dropped
+      { quote: 'C three.', fieldId: 'c', label: 'C' },
+    ]);
+    expect(out).toEqual([
+      { text: 'A one.', fieldId: 'a', label: 'A' }, ' ',
+      { text: 'B two.', fieldId: null, label: '' }, ' ',
+      { text: 'C three.', fieldId: 'c', label: 'C' },
+    ]);
   });
 });

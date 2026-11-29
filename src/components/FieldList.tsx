@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { decideField } from '../mockApi';
 import { aiValue, currentDm, currentTl, dmCanEdit, openWarnings, toCheck } from '../store';
 import type { Field, FieldGroup, Review, Role } from '../types';
-import { CheckRow } from './ChecksPanel';
 import { FieldDecision } from './FieldDetail';
 import { Glyph, type Tone } from './ui';
 import { fieldState, useWs } from './workspace';
@@ -15,7 +14,9 @@ const groups: FieldGroup[] = ['Parties', 'Amounts', 'Dates', 'Pricing', 'Covenan
 export function FieldList() {
   const { deal, review, role, selectedId, select, run, busy } = useWs();
   // The count line is the filter: click a count to show only those fields, click it again for all.
-  const [filter, setFilter] = useState<'' | 'Needs you' | 'Ready' | 'Done'>('');
+  // Opens on the work waiting for you; falls back to all fields when nothing needs you.
+  const [filter, setFilter] = useState<'' | 'Needs you' | 'Ready' | 'Done'>(() =>
+    deal.fields.some((f) => fieldState(f, review, role, deal.checks).label === 'Needs you') ? 'Needs you' : '');
   const [tlAll, setTlAll] = useState(false);
   const editable = role === 'dm' && dmCanEdit(review.status);
 
@@ -160,8 +161,7 @@ function Row({ f, readOnly }: { f: Field; readOnly: boolean }) {
       {/* The working level: the decision opens in place under its row. One row open at a time. */}
       {sel && (
         <div key={role} className="space-y-3 border-l-[3px] border-accent px-[13px] pt-1 pb-4">
-          <FieldDecision field={f} />
-          {checks.length > 0 && <ul className="space-y-2">{checks.map((c) => <CheckRow key={c.id} c={c} />)}</ul>}
+          <FieldDecision field={f} checks={checks} />
         </div>
       )}
     </li>

@@ -27,7 +27,7 @@ export function Workspace({ dealId, onBack }: { dealId: string; onBack: () => vo
         <div className="space-y-1.5"><Skeleton className="h-5 w-80" /><Skeleton className="h-3 w-56" /></div>
         <span className="flex-1" /><Skeleton className="h-8 w-56" /><Skeleton className="h-8 w-36" />
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-[400px_minmax(0,1fr)] xl:grid-cols-[440px_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-[400px_minmax(0,1fr)] xl:grid-cols-[480px_minmax(0,1fr)]">
         <div className="space-y-4 border-r border-zinc-300 bg-zinc-50 p-4">{Array.from({ length: 12 }, (_, i) => <Skeleton key={i} className="h-5" />)}</div>
         <div className="bg-zinc-200/70" />
       </div>
@@ -223,7 +223,7 @@ function Loaded({ deal, initial, onBack }: { deal: DealData; initial: Review; on
         <main id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="min-h-0 flex-1">
           {tab === 'fields' && (
             // Two panes: the grouped list (the selected row opens in place to decide) and the document.
-            <div className="grid h-full grid-cols-[400px_minmax(0,1fr)] xl:grid-cols-[440px_minmax(0,1fr)]">
+            <div className="grid h-full grid-cols-[400px_minmax(0,1fr)] xl:grid-cols-[480px_minmax(0,1fr)]">
               <aside className="min-h-0 border-r border-zinc-300 bg-zinc-50" aria-label="Fields"><FieldList /></aside>
               <section className="min-h-0" aria-label="Document viewer">{idle ? <Overview onTab={setTab} /> : <DocumentViewer />}</section>
             </div>

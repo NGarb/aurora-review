@@ -17,9 +17,9 @@ export function DocumentsTab({ onOpen, onOpenField }: { onOpen: (docId: string) 
       </p>
 
       <section>
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">In the pack</h2>
-        <table className="w-full overflow-hidden rounded-lg bg-white text-sm shadow-sm ring-1 ring-zinc-200">
-          <thead className="bg-zinc-50 text-left text-xs uppercase tracking-wide text-zinc-500">
+        <h2 className="mb-2 text-xs font-semibold text-zinc-500">In the pack</h2>
+        <table className="w-full overflow-hidden rounded border border-zinc-200 bg-white text-sm">
+          <thead className="bg-zinc-50 text-left text-xs text-zinc-500">
             <tr><th className={th}>Document</th><th className={th}>Status</th><th className={th}>From</th><th className={th}>Received</th><th className={th}>Evidence for</th></tr>
           </thead>
           <tbody>
@@ -47,9 +47,9 @@ export function DocumentsTab({ onOpen, onOpenField }: { onOpen: (docId: string) 
 
       {docsToCome(deal) > 0 && (
         <section>
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">Still to come</h2>
-          <table className="w-full overflow-hidden rounded-lg bg-white text-sm shadow-sm ring-1 ring-zinc-200">
-            <thead className="bg-zinc-50 text-left text-xs uppercase tracking-wide text-zinc-500">
+          <h2 className="mb-2 text-xs font-semibold text-zinc-500">Still to come</h2>
+          <table className="w-full overflow-hidden rounded border border-zinc-200 bg-white text-sm">
+            <thead className="bg-zinc-50 text-left text-xs text-zinc-500">
               <tr><th className={th}>Document</th><th className={th}>Status</th><th className={th}>Why it's needed</th><th className={th}>Ask</th></tr>
             </thead>
             <tbody>
@@ -103,10 +103,10 @@ export function DealInfoTab() {
   ];
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-6">
-      <section className="rounded-lg bg-white p-5 shadow-sm ring-1 ring-zinc-200">
+      <section className="rounded border border-zinc-200 bg-white p-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-accent">{deal.id}</p>
+            <p className="text-xs font-semibold text-accent">{deal.id}</p>
             <h2 className="mt-0.5 text-lg font-semibold tracking-tight">{deal.name}</h2>
             <p className="text-sm text-zinc-600">{deal.amount} {deal.facility.toLowerCase()} · Deal manager {deal.dealManager} · Team lead {deal.teamLead}</p>
           </div>
@@ -165,8 +165,8 @@ export function DealInfoTab() {
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-zinc-200">
-      <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">{title}</h2>
+    <section className="rounded border border-zinc-200 bg-white p-4">
+      <h2 className="mb-2 text-xs font-semibold text-zinc-500">{title}</h2>
       {children}
     </section>
   );

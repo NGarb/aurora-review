@@ -4,7 +4,7 @@ import { Button, DealStatusBadge, fmtDateTime, Glyph, Modal, Skeleton } from '..
 import { getDeals } from '../mockApi';
 import type { DealSummary } from '../types';
 
-export function Landing({ onOpen, onNew, onGuide }: { onOpen: (id: string) => void; onNew: () => void; onGuide: () => void }) {
+export function Landing({ onOpen, onNew }: { onOpen: (id: string) => void; onNew: () => void }) {
   const [deals, setDeals] = useState<DealSummary[] | null>(null);
   const [notice, setNotice] = useState<DealSummary | null>(null);
 
@@ -12,9 +12,10 @@ export function Landing({ onOpen, onNew, onGuide }: { onOpen: (id: string) => vo
 
   const count = (...s: DealSummary['status'][]) => deals?.filter((d) => s.includes(d.status)).length ?? 0;
   const stats: [string, number | null | undefined, string][] = [
-    ['Deals in progress', deals && deals.length - count('Submitted'), 'text-zinc-900'],
-    ['Open items', deals?.reduce((n, d) => n + d.openItems, 0), 'text-review'],
-    ['Awaiting approval', deals && count('Awaiting approval'), 'text-accent'],
+    // Status counts use the same colours as the status badges in the table below; plain counts stay plain.
+    ['Deals in progress', deals && deals.length - count('Submitted'), ''],
+    ['Open items', deals?.reduce((n, d) => n + d.openItems, 0), ''],
+    ['Awaiting approval', deals && count('Awaiting approval'), 'text-review'],
     ['Returned to you', deals && count('Returned'), 'text-conflict'],
   ];
 
@@ -24,30 +25,23 @@ export function Landing({ onOpen, onNew, onGuide }: { onOpen: (id: string) => vo
       <div className="mx-auto max-w-7xl px-6 py-8">
         <header className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-accent">Corporate and Investment Banking</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight">My deals</h1>
-            <p className="mt-1 max-w-2xl text-sm text-zinc-600">
-              The AI reads each deal pack and proposes every field with the sentence it came from. You check and decide; your team lead approves before anything reaches the system of record.
-            </p>
+            <p className="text-sm text-zinc-500">Corporate and Investment Banking</p>
+            <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">My deals</h1>
           </div>
           <div className="flex shrink-0 gap-2">
-            <Button variant="ghost" onClick={onGuide}>How to demo</Button>
             <Button variant="primary" onClick={onNew}><Glyph g="+" />New deal</Button>
           </div>
         </header>
 
-        <dl className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-600" aria-busy={!deals}>
           {stats.map(([label, value, tone]) => (
-            <div key={label} className="rounded-lg bg-white px-4 py-3 shadow-sm ring-1 ring-zinc-200">
-              <dt className="text-xs font-medium text-zinc-500">{label}</dt>
-              <dd className={`mt-1 text-2xl font-semibold tabular-nums ${tone}`}>{value ?? <Skeleton className="h-8 w-10" />}</dd>
-            </div>
+            <span key={label} className={tone}>{value ?? <Skeleton className="inline-block h-4 w-5 align-middle" />} {label.toLowerCase()}</span>
           ))}
-        </dl>
+        </div>
 
-        <div className="overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-zinc-200">
+        <div className="overflow-hidden rounded border border-zinc-200 bg-white">
           <table className="w-full text-sm">
-            <thead className="border-b border-zinc-200 bg-zinc-50 text-left text-xs font-medium tracking-wide whitespace-nowrap text-zinc-500 uppercase">
+            <thead className="border-b border-zinc-200 bg-zinc-50 text-left text-xs font-medium whitespace-nowrap text-zinc-500">
               <tr>
                 <th className="px-4 py-3">Deal</th><th className="p-3">Facility</th><th className="p-3 text-right">Amount</th>
                 <th className="p-3">Status</th><th className="p-3 text-right">Open items</th><th className="p-3">Next action</th><th className="p-3">Updated</th><th className="w-8" />

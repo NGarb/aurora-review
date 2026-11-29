@@ -20,18 +20,18 @@ export function Button({ variant = 'secondary', className = '', ...p }: ButtonHT
 
 export type Tone = 'ok' | 'conflict' | 'review' | 'missing' | 'accent' | 'neutral';
 const tones: Record<Tone, string> = {
-  ok: 'text-ok bg-emerald-50 border-emerald-200',
-  conflict: 'text-conflict bg-orange-50 border-orange-200',
-  review: 'text-review bg-amber-50 border-amber-200',
-  missing: 'text-missing bg-zinc-100 border-zinc-300',
-  accent: 'text-accent bg-blue-50 border-blue-200',
-  neutral: 'text-zinc-700 bg-white border-zinc-300',
+  ok: 'text-ok',
+  conflict: 'text-conflict',
+  review: 'text-review',
+  missing: 'text-missing',
+  accent: 'text-accent',
+  neutral: 'text-zinc-700',
 };
 
 /** Status is never colour alone: icon + label, always. */
 export function Badge({ tone, icon, children, className = '' }: { tone: Tone; icon: string; children: ReactNode; className?: string }) {
   return (
-    <span className={`inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-px text-[12px] font-semibold uppercase tracking-wide whitespace-nowrap ${tones[tone]} ${className}`}>
+    <span className={`inline-flex shrink-0 items-center gap-1 text-[13px] font-medium whitespace-nowrap ${tones[tone]} ${className}`}>
       <Glyph g={icon} className="size-3" />
       {children}
     </span>
