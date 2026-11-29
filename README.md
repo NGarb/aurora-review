@@ -4,6 +4,8 @@ A clickable prototype of the screen a deal manager uses to review and approve th
 
 All deals, people, firms, figures and documents are invented.
 
+**Live demo:** https://ngarb.github.io/aurora-review/
+
 ## Run it
 
 ```bash
