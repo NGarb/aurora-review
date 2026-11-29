@@ -11,7 +11,7 @@ So the UI has two jobs: **cut the reading** (every value arrives with the senten
 - **The agent's output:** each field has one or more candidate values, each with its source (document, page, clause, exact quote), plus a status, a confidence and a plain-language reason. That contract is `src/types.ts`.
 - **Documents are already parsed into text.** The viewer shows page-like text, not the PDF.
 - **15 of the ~40 fields**, chosen to cover each review moment: a clear value, a conflict the AI gets right, one it gets wrong, a derived date, an ambiguous covenant and a missing field.
-- **Two roles,** deal manager (maker) and team lead (checker), switched in the top bar instead of logins.
+- **Two roles,** deal manager (maker) and team lead (checker), switched in the top bar. The brief has the deal manager approve; I added the team lead's existing check as the final sign-off, so the deal manager decides every value and the team lead approves it.
 - **All data is invented:** Karoo Solar, every firm, person, number and clause.
 
 ## Key decisions
