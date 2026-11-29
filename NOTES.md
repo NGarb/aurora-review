@@ -2,7 +2,7 @@
 
 ## The problem
 
-From our conversation: 40 deal managers, about 2,500 deals a year, around 40 fields a deal. The slowest step is reading the pack several times to work out each value (about 180 minutes a deal), because an amendment can override the original agreement. A team lead then checks the terms (about 30 minutes). Estimated saving: about R2,600 a deal, roughly R6.5m a year.
+From our conversation: 40 deal managers, about 2,500 deals a year, around 40 fields a deal. The slowest step is reading the pack several times to work out each value (about 180 minutes a deal), because an amendment can override the original agreement. A team lead then checks the terms (about 30 minutes).
 
 So the UI has two jobs: **cut the reading** (every value arrives with the sentence it came from) and **cut the checking** (the team lead sees only what's worth checking).
 
@@ -13,19 +13,33 @@ So the UI has two jobs: **cut the reading** (every value arrives with the senten
 - **15 of the ~40 fields**, chosen to cover each review moment: a clear value, a conflict the AI gets right, one it gets wrong, a derived date, an ambiguous covenant and a missing field.
 - **Two roles,** deal manager (maker) and team lead (checker), switched in the top bar. The brief has the deal manager approve; I added the team lead's existing check as the final sign-off, so the deal manager decides every value and the team lead approves it.
 - **All data is invented:** Karoo Solar, every firm, person, number and clause.
+- Documents come from Outlook and SharePoint and are bundled for the deal manager. After parsing it shows what it found and what's still open, and why (clickable in the prototype, not connected).
+- New fields are added in the extraction schema (backend), not in the UI.
+- Only Karoo Solar has full data.
 
 ## Key decisions
 
-1. **Evidence beside every value.** Fields on the left, the document large on the right. Opening a field jumps the document to the exact sentence, highlighted. On a conflict, clicking the other value flips to its source. The deal manager checks a sentence instead of re-reading the pack. *(The 180 minutes.)*
-2. **Doubts first.** The deal opens on "6 need you, 9 ready". Each doubt sits in the value itself ("R40m or R50m?") with a one-line reason. Ready fields are confirmed with one click per group.
-3. **The AI suggests; a person decides.** Nothing counts until someone clicks, and overriding needs a reason. Tranche B shows why: the AI prefers Schedule 2 (R50m), but the candidate shows it is an unsigned draft, and A + B must equal R150m. The right answer is R40m.
-4. **Missing means "why, and where to look".** Security points at clause 22.1, says where it's usually found and who to ask, and feeds the outstanding-items email.
-5. **Checks against other systems, on the field they affect.** The credit memo, CIPC record and financials drive checks. "Facility R150m vs credit approval R140m" sits on the facility amount row and needs a note before sending.
-6. **Maker-checker with a filtered view.** The team lead sees 5 of 15 fields (anything uncertain or changed) plus every warning, and signs each off by name. A send-back reopens just that field; earlier agreements stand. *(The 30 minutes.)*
-7. **The client email uses the decided values.** "Outstanding items" works any time. "Deal confirmation" unlocks only after approval, so it never states unapproved terms.
-8. **One seam to the backend.** `mockApi.ts` is the only data access, shaped like a real client. Replace that file and the screens don't change. The review rules are pure functions in `store.ts`, with tests.
+1. Specifically designed to surface and address where and how AI could go wrong instead of silently assuming.
+   1. Example: Tranche B field. The AI picks R50m from Schedule 2 which is an unsigned internal draft, and A + B wouldn't add up to the facility. The deal manager can see this and switch to R40m from the signed Facility Agreement.
+   2. Each value shows which document it came from and what kind of document it is.
+   3. Overriding needs a reason, which can be used later as eval data.
+   4. If something isn't in the documents it says so, points to the clause that refers to it and who to ask, rather than guessing.
+2. Every value can be checked against its source. Two panes - fields on the left, document on the right.
+   1. Click a field and the document opens on the highlighted sentence.
+   2. On a conflict you can switch between the documents.
+   3. I tried three columns with a separate detail panel and it was too busy, so the detail opens in the row instead.
+3. What needs a person comes first.
+   1. Each field is needs you / ready / done, and the counts at the top filter the list. A field with a warning (eg facility R150m vs credit approval R140m) needs you even if the AI read it correctly.
+   2. Ready fields are confirmed one click per group.
+4. Risks are signed off, not just noted.
+   1. The credit memo, CIPC record and financials drive checks on the fields.
+   2. The team lead sees the 5 fields worth checking plus every warning, signs each warning off by name, and a send back only reopens that field.
+5. Actions are blocked until it's safe to do them.
+   1. Send for review only unlocks once every field is decided, every warning has a note and outstanding documents are marked as requested. Anything not tied to one field (eg KYC expiry, outstanding documents) comes up in a "Before you send" checklist.
+   2. Approve & submit only unlocks once the team lead has agreed each field and signed off each warning.
+   3. The deal confirmation email only unlocks after approval, so it never states terms that weren't approved.
 
-## Underneath: how we'd know it's ready for production
+## How we'd know it's ready for production
 
 The UI's two biggest bets, "Confirm N ready" in one click and the team lead seeing 5 of 15 fields, are only safe if "resolved" fields really are right. That is something to measure, not assume.
 
@@ -46,3 +60,5 @@ The UI's two biggest bets, "Confirm N ready" in one click and the team lead seei
   - Do they trust "Confirm N ready", or open every field anyway?
   - Is 5 of 15 the right cut for the team lead?
   - On a conflict, are the quotes enough, or do they want both documents side by side?
+- Site navigation: pagination on the deals page, filter by client/urgency, hide when complete, date range search.
+- Usage and accuracy dashboard so that they can see their ROI.
