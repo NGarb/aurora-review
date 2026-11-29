@@ -4,7 +4,7 @@ import { Button, DealStatusBadge, fmtDateTime, Glyph, Modal, Skeleton } from '..
 import { getDeals } from '../mockApi';
 import type { DealSummary } from '../types';
 
-export function Landing({ onOpen, onNew }: { onOpen: (id: string) => void; onNew: () => void }) {
+export function Landing({ onOpen, onNew, onGuide }: { onOpen: (id: string) => void; onNew: () => void; onGuide: () => void }) {
   const [deals, setDeals] = useState<DealSummary[] | null>(null);
   const [notice, setNotice] = useState<DealSummary | null>(null);
 
@@ -30,7 +30,10 @@ export function Landing({ onOpen, onNew }: { onOpen: (id: string) => void; onNew
               The AI reads each deal pack and proposes every field with the sentence it came from. You check and decide; your team lead approves before anything reaches the system of record.
             </p>
           </div>
-          <Button variant="primary" onClick={onNew}><Glyph g="+" />New deal</Button>
+          <div className="flex shrink-0 gap-2">
+            <Button variant="ghost" onClick={onGuide}>How to demo</Button>
+            <Button variant="primary" onClick={onNew}><Glyph g="+" />New deal</Button>
+          </div>
         </header>
 
         <dl className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
