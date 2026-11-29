@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-doc: "Georgia", "Times New Roman", serif;
+  /* One step up from Tailwind's 12px: secondary text was too small to read comfortably */
+  --text-xs: 0.8rem;
+  --text-xs--line-height: 1.15rem;
+  --color-accent: #1a4480;
+  --color-accent-dark: #0f2a4f;
+  /* Okabe-Ito based, colour-blind safe */
+  --color-ok: #007a5a;
+  --color-conflict: #c2410c;
+  --color-review: #a16207;
+  --color-missing: #57534e;
+}
+
+html, body, #root { height: 100%; }
+body { background: #f4f5f7; color: #18181b; font-feature-settings: "cv11"; -webkit-font-smoothing: antialiased; }
+
+button:not(:disabled) { cursor: pointer; } /* Tailwind 4's reset gives buttons the arrow cursor */
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+mark.src-hl {
+  background: #fde68a;
+  box-shadow: 0 0 0 3px #fde68a;
+  border-bottom: 2px solid #b45309;
+  color: inherit;
+  border-radius: 2px;
+}
+
+/* A just-decided field row flashes green once */
+@keyframes decided { from { background-color: #d1fae5; } }
+@media (prefers-reduced-motion: no-preference) {
+  .flash-decided { animation: decided 1.4s ease-out; }
+}
