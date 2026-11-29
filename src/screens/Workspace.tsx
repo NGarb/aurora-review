@@ -8,7 +8,7 @@ import { AppBar, initials } from '../components/AppBar';
 import { Button, DealStatusBadge, fmtTime, Glyph, Modal, Skeleton } from '../components/ui';
 import { Ctx, fieldState, useWs, type Viewer, type WorkspaceCtx } from '../components/workspace';
 import { decideField, getDeal, returnToDealManager, sendForReview, submitToSystemOfRecord } from '../mockApi';
-import { aiValue, canSendForReview, currentDm, currentTl, dmCanEdit, needsDm, openDocs, openWarnings, tlState, toCheck } from '../store';
+import { aiValue, canSendForReview, currentDm, currentTl, dmCanEdit, docsToCome, needsDm, openDocs, openWarnings, tlState, toCheck } from '../store';
 import type { DealData, Field, Review, Role, Source } from '../types';
 
 export function Workspace({ dealId, onBack }: { dealId: string; onBack: () => void }) {
@@ -213,7 +213,7 @@ function Loaded({ deal, initial, onBack }: { deal: DealData; initial: Review; on
               {label}
               {k === 'fields' && reviewCount > 0 && <Pill amber>{reviewCount}</Pill>}
               {k === 'docs' && <Pill>{deal.docs.length}</Pill>}
-              {k === 'docs' && deal.outstandingDocs.length > 0 && <span className="text-xs font-normal text-review">· {deal.outstandingDocs.length} to come</span>}
+              {k === 'docs' && docsToCome(deal) > 0 && <span className="text-xs font-normal text-review">· {docsToCome(deal)} to come</span>}
             </button>
           ))}
         </nav>
@@ -228,7 +228,7 @@ function Loaded({ deal, initial, onBack }: { deal: DealData; initial: Review; on
               <section className="min-h-0" aria-label="Document viewer">{idle ? <Overview onTab={setTab} /> : <DocumentViewer />}</section>
             </div>
           )}
-          {tab === 'docs' && <div className="h-full overflow-y-auto"><DocumentsTab onOpen={(id) => { show({ docId: id, page: 1 }); setTab('fields'); }} /></div>}
+          {tab === 'docs' && <div className="h-full overflow-y-auto"><DocumentsTab onOpen={(id) => { show({ docId: id, page: 1 }); setTab('fields'); }} onOpenField={(id) => { select(id); setTab('fields'); }} /></div>}
           {tab === 'info' && <div className="h-full overflow-y-auto"><DealInfoTab /></div>}
         </main>
 
@@ -356,7 +356,7 @@ function Overview({ onTab }: { onTab: (t: 'docs' | 'info') => void }) {
         {next && <Button variant="primary" className="mt-6 w-full !py-2" onClick={next.go}>Start with {next.label} <Glyph g="›" /></Button>}
         <p className="mt-4 flex flex-wrap justify-center gap-x-2 text-xs text-zinc-500">
           <button className={link} onClick={() => onTab('docs')}>{deal.docs.length} documents</button>
-          {deal.outstandingDocs.length > 0 && <span>· {deal.outstandingDocs.length} to come</span>}
+          {docsToCome(deal) > 0 && <span>· {docsToCome(deal)} to come</span>}
           <span>·</span><button className={link} onClick={() => onTab('info')}>Deal info &amp; timeline</button>
           <span>·</span><button className={link} onClick={openEmail}>Email client</button>
         </p>

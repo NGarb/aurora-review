@@ -1,5 +1,5 @@
 // Review state: pure rule functions plus localStorage persistence.
-import type { Ack, Check, DealStatus, DealSummary, DmDecision, Field, HistoryEntry, OutstandingDoc, Review, TlDecision } from './types';
+import type { Ack, Check, DealData, DealStatus, DealSummary, DmDecision, Field, HistoryEntry, OutstandingDoc, Review, TlDecision } from './types';
 
 // ---------- pure rules ----------
 
@@ -42,6 +42,9 @@ export function openDocs(docs: OutstandingDoc[], review: Review) {
 }
 
 /** "N left": fields without a decision (or sent back), unacknowledged warnings, and documents not yet requested. */
+/** Documents still to come: the outstanding list plus the documents behind each missing field (e.g. Security). */
+export const docsToCome = (deal: DealData) => deal.outstandingDocs.length + deal.fields.filter((f) => f.status === 'missing').length;
+
 export function openCount(fields: Field[], checks: Check[], docs: OutstandingDoc[], review: Review) {
   return fields.filter((f) => needsDm(review, f.id)).length + openWarnings(checks, review).length + openDocs(docs, review).length;
 }

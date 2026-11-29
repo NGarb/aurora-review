@@ -360,7 +360,7 @@ export const karoo: DealData = {
     { at: '2026-04-16T15:02:00', text: 'Schedule 2 uploaded by T. Nkosi' },
     { at: '2026-11-28T08:05:00', text: 'AI extraction finished: 15 fields, 2 conflicts, 1 missing' },
   ],
-  // The security documents are covered by the Security field, so they are not listed again here.
+  // The security documents belong to the Security field; the Documents tab lists them from there, so they are not repeated here.
   outstandingDocs: [
     { id: 'boardRes', name: 'Board resolution', why: 'Proof that the borrower’s board approved taking on the facility. The bank needs it before first drawdown.', ask: 'L. Moyo (CFO), Karoo Solar' },
     { id: 'feeLetter', name: 'Signed fee letter', why: 'Sets the fees agreed outside the Facility Agreement. Not in the pack.', ask: 'R. Hartley, Hartley Mbeki Attorneys' },

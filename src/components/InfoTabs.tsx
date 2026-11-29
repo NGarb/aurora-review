@@ -1,17 +1,18 @@
 import type { ReactNode } from 'react';
-import { aiValue, currentDm } from '../store';
+import { aiValue, currentDm, docsToCome } from '../store';
 import { Badge, DealStatusBadge, fmtDate, fmtDateTime, type Tone } from './ui';
 import { useWs } from './workspace';
 
-export function DocumentsTab({ onOpen }: { onOpen: (docId: string) => void }) {
+export function DocumentsTab({ onOpen, onOpenField }: { onOpen: (docId: string) => void; onOpenField: (fieldId: string) => void }) {
   const { deal, review } = useWs();
+  const missing = deal.fields.filter((f) => f.status === 'missing');
   const last = deal.docs.reduce((a, d) => (d.receivedAt > a ? d.receivedAt : a), '');
   const th = 'p-3 font-semibold whitespace-nowrap';
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-6">
       <p className="text-sm text-zinc-600">
         <span className="font-medium text-zinc-900">{deal.docs.length} received</span>
-        {deal.outstandingDocs.length > 0 && <> · <span className="font-medium text-review">{deal.outstandingDocs.length} to come</span></>}
+        {docsToCome(deal) > 0 && <> · <span className="font-medium text-review">{docsToCome(deal)} to come</span></>}
         {last && <> · last received {fmtDate(last)}</>}. Click a document to open it.
       </p>
 
@@ -44,7 +45,7 @@ export function DocumentsTab({ onOpen }: { onOpen: (docId: string) => void }) {
         </table>
       </section>
 
-      {deal.outstandingDocs.length > 0 && (
+      {docsToCome(deal) > 0 && (
         <section>
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">Still to come</h2>
           <table className="w-full overflow-hidden rounded-lg bg-white text-sm shadow-sm ring-1 ring-zinc-200">
@@ -52,6 +53,19 @@ export function DocumentsTab({ onOpen }: { onOpen: (docId: string) => void }) {
               <tr><th className={th}>Document</th><th className={th}>Status</th><th className={th}>Why it's needed</th><th className={th}>Ask</th></tr>
             </thead>
             <tbody>
+              {missing.map((f) => {
+                const req = currentDm(review, f.id)?.kind === 'outstanding' ? currentDm(review, f.id) : undefined;
+                return (
+                  <tr key={f.id} className="cursor-pointer border-t border-zinc-100 hover:bg-zinc-50" onClick={() => onOpenField(f.id)}>
+                    <td className="p-3 whitespace-nowrap"><button className="text-left font-medium text-zinc-800 hover:underline" onClick={() => onOpenField(f.id)}>{f.label} documents</button>
+                      <div className="text-xs text-zinc-500">Decided on the {f.label} field</div></td>
+                    <td className="p-3">{req ? <Badge tone="missing" icon="◷">Requested</Badge> : <Badge tone="review" icon="●">Not received</Badge>}
+                      {req && <div className="mt-0.5 text-xs text-zinc-500">{fmtDate(req.at)}</div>}</td>
+                    <td className="p-3 text-zinc-700">{f.rationale}</td>
+                    <td className="p-3 text-zinc-700">{f.missingHint}</td>
+                  </tr>
+                );
+              })}
               {deal.outstandingDocs.map((d) => {
                 const req = review.requests[d.id];
                 return (
