@@ -8,6 +8,17 @@ So the UI has two jobs: **cut the reading** (every value arrives with the senten
 
 ## Assumptions
 
+- **Scope: the deal manager's experience.** The brief asks for the UI that helps the deal manager perform the review, so most of the time went into the deal workspace. The backend is mocked behind one file (`src/mockApi.ts`), so a real API replaces that file and nothing else. The team lead's sign-off is in, but a team-lead queue across deals is not.
+- **The process:**
+
+  ```
+  My deals ─► New deal: connect Outlook / SharePoint (or upload)
+                 ─► search by person, email or subject ─► tick the attachments ─► Parse
+           ─► Deal workspace: resolve every field against its source ─► Send for review
+           ─► Team lead approves ─► Submit to system of record ─► Draft client email
+  ```
+
+  A deal manager sees all their deals on the landing page and works each one from its own workspace.
 - **The agent's output:** each field has one or more candidate values, each with its source (document, page, clause, exact quote), plus a status, a confidence and a plain-language reason. That contract is `src/types.ts`.
 - **Documents are already parsed into text.** The viewer shows page-like text, not the PDF.
 - **15 of the ~40 fields**, chosen to cover each review moment: a clear value, a conflict the AI gets right, one it gets wrong, a derived date, an ambiguous covenant and a missing field.
@@ -39,17 +50,9 @@ So the UI has two jobs: **cut the reading** (every value arrives with the senten
    2. Approve & submit only unlocks once the team lead has agreed each field and signed off each warning.
    3. The deal confirmation email only unlocks after approval, so it never states terms that weren't approved.
 
-## How we'd know it's ready for production
+## What the UI relies on
 
-The UI's two biggest bets, "Confirm N ready" in one click and the team lead seeing 5 of 15 fields, are only safe if "resolved" fields really are right. That is something to measure, not assume.
-
-- **Golden set:** 50 to 100 completed deals, with the system of record as the right answer. Accuracy is measured per field, with the strictest bar on amounts and dates. A field group can be batch-confirmed only once it passes its bar. Until then it shows as "needs you".
-- **Calibrated confidence:** the raw score (e.g. Tranche B's 58%) is tuned against the golden set before it decides what goes in "ready".
-- **Grounding check on every value:** if the quote isn't found word for word in the parsed document, the field drops to "needs review". The quote test in `rules.test.ts` already runs this check on the sample data.
-- **Overrides are free labels:** every change and its reason is kept per field (`HistoryEntry`). In production that history is the audit trail and the next eval set. A rising override rate on a field means the agent is drifting, for example on a new law firm's template.
-- **Watch for rubber-stamping:** "Confirm ready" clicked seconds after opening, and a monthly spot check of approved deals against the system of record. If a bar breaks, that field group goes back to "needs you".
-- **Safe to run:** hosted in Aurora's own cloud (POPIA, South Africa's data-protection law), logins through the bank's single sign-on, read-only access to Outlook and SharePoint, and a server-side audit trail. If the agent or the parser is down, deal managers capture by hand in the same screen.
-- **Shadow first:** run on live deals alongside the manual process and compare the results before anyone relies on it.
+"Confirm N ready" in one click and the team lead seeing 5 of 15 fields are only safe if "ready" really means right. So that gets measured, not assumed: per-field accuracy against a golden set of past deals before a field group can be batch-confirmed, and every quote checked word for word against its document (`rules.test.ts` runs this on the sample data). Every override and its reason is kept, and in production that history becomes both the audit trail and the next eval set.
 
 ## What I'd improve with more time
 
