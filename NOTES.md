@@ -4,7 +4,10 @@
 
 From our conversation: 40 deal managers, about 2,500 deals a year, around 40 fields a deal. The slowest step is reading the pack several times to work out each value (about 180 minutes a deal), because an amendment can override the original agreement. A team lead then checks the terms (about 30 minutes).
 
-So the UI has two jobs: **cut the reading** (every value arrives with the sentence it came from) and **cut the checking** (the team lead sees only what's worth checking).
+So the UI has two jobs:
+
+- **Faster.** Every value arrives with the sentence it came from, so nobody rereads the pack, and the team lead checks only what's worth checking.
+- **Safer.** The expensive failure is a wrong value in the system of record. A mis-captured date, margin or covenant means wrong billing, a missed covenant breach or an audit finding. The AI itself can also be wrong. So the UI surfaces conflicts and mismatches instead of hiding them, and nothing is captured without a person deciding. We didn't cover error rates in our conversation. The first things I'd ask for are today's error rate and what one mis-capture costs.
 
 ## Assumptions
 
@@ -64,4 +67,8 @@ So the UI has two jobs: **cut the reading** (every value arrives with the senten
   - Is 5 of 15 the right cut for the team lead?
   - On a conflict, are the quotes enough, or do they want both documents side by side?
 - Site navigation: pagination on the deals page, filter by client/urgency, hide when complete, date range search.
-- Usage and accuracy dashboard so that they can see their ROI.
+- **Insights, cut by who acts on them:**
+  - **Deal manager:** my deals, my time per deal against the 180-minute baseline, and what I'm waiting on.
+  - **Team lead:** send-back rate by field group, approvals given within seconds of opening (worth a second look), and deals waiting for me.
+  - **Head of operations:** value by lever. Mistakes caught come first, then growth without hiring, cycle time and time saved, each in rand with the working shown and the running cost taken off.
+  - **AI platform** (IT, risk and the Wonderful team): which model runs each step, tokens and cost per deal, response time, accuracy per field group against its bar, and each prompt or model change with its eval results before it ships. That's the model governance a bank's risk team will ask for, and it gives the running cost that comes off the value figure.
