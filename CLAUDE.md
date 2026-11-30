@@ -7,6 +7,11 @@ React + Vite + TypeScript + Tailwind. No backend. A deal manager reviews AI-extr
 - `npm run dev`: dev server on :5173
 - `npm test`: vitest, `src/rules.test.ts`
 - `npm run build`: `tsc -b` plus the Vite build. Run it before calling anything done.
+- `npm run deploy`: tests, builds and pushes `dist/` to the `gh-pages` branch (the live site). It refuses to run unless you're on `main`, everything is committed, and local `main` matches GitHub. Never deploy any other way, so the live site always matches the code on GitHub.
+
+## One copy only
+
+This folder (`~/Documents/aurora-review`) is the only copy of the app. The prep repo's `take-home/aurora-review` is a symlink to it. Never copy the app elsewhere to edit it. Flow: edit here → commit → push → `npm run deploy`.
 
 ## Where things are
 
