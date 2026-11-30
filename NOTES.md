@@ -60,7 +60,6 @@ So the UI has two jobs:
 ## What I'd improve with more time
 
 - **Real PDFs** with highlights from bounding boxes (e.g. PDF.js).
-- **Real sources and agent:** Outlook and SharePoint through Microsoft Graph; the extraction agent behind `mockApi`.
 - **A team-lead queue** across deals, ordered by risk.
 - **Usability sessions with 3 to 5 deal managers.** First questions:
   - Do they trust "Confirm N ready", or open every field anyway?
@@ -71,4 +70,4 @@ So the UI has two jobs:
   - **Deal manager:** my deals, my time per deal against the 180-minute baseline, and what I'm waiting on.
   - **Team lead:** send-back rate by field group, approvals given within seconds of opening (worth a second look), and deals waiting for me.
   - **Head of operations:** value by lever. Mistakes caught come first, then growth without hiring, cycle time and time saved, each in rand with the working shown and the running cost taken off.
-  - **AI platform** (IT, risk and the Wonderful team): which model runs each step, tokens and cost per deal, response time, accuracy per field group against its bar, and each prompt or model change with its eval results before it ships. That's the model governance a bank's risk team will ask for, and it gives the running cost that comes off the value figure.
+  - **AI platform** (IT, risk and the Wonderful team): which model runs each step, tokens and cost per deal, response time, accuracy per field group against its bar, and each prompt or model change with its eval results before it ships.
